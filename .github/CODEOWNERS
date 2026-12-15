@@ -1,0 +1,10 @@
+# The gates that keep the codebase honest need the owner's review.
+/ruff.toml               @Aryan-yadav15
+/mypy.ini                @Aryan-yadav15
+/.importlinter           @Aryan-yadav15
+/.suppressions-baseline  @Aryan-yadav15
+/Makefile                @Aryan-yadav15
+/.pre-commit-config.yaml @Aryan-yadav15
+/scripts/check-rules.sh  @Aryan-yadav15
+/.github/                @Aryan-yadav15
+/infra/                  @Aryan-yadav15

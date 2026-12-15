@@ -1,0 +1,52 @@
+# Lint + format rules for every Python part. Protected file: changes need the owner's OK.
+target-version = "py313"
+line-length = 100
+src = ["lab/src", "agent/src"]
+extend-exclude = ["schemas", "bench/results"]
+
+[lint]
+select = [
+    "E", "W", "F",  # pycodestyle, pyflakes
+    "I",            # import order
+    "N",            # naming
+    "UP",           # modern syntax
+    "B",            # likely bugs
+    "A",            # shadowing builtins
+    "C4", "SIM", "RET", "ARG", "PTH",
+    "T20",          # no print: use the logger
+    "ERA",          # no commented-out code
+    "ANN",          # annotations (ANN401: no Any)
+    "PGH",          # suppressions must name the exact rule
+    "RUF",          # incl. RUF100: unused suppressions
+    "TID",          # banned APIs (below)
+    "S",            # bandit security checks
+    "ASYNC",        # blocking calls in async code
+    "DTZ",          # no naive datetimes
+    "PL",           # pylint subset
+]
+
+ignore = [
+    # Typed errors (InvalidInput, NotFound, ...) are values returned in Err, not raised
+    # exceptions; CLAUDE.md section 7 fixes their names, so the "Error suffix" rule doesn't apply.
+    "N818",
+]
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.flake8-tidy-imports.banned-api]
+"time.sleep".msg = "Inject core.clock.Clock and await clock.sleep(); only core/clock.py may sleep."
+"asyncio.sleep".msg = "Inject core.clock.Clock and await clock.sleep(); only core/clock.py may sleep."
+"subprocess".msg = "Processes are external I/O: call the gateway (e.g. LlmGateway), and spawn only inside integrations/<domain>/providers/."
+"asyncio.create_subprocess_exec".msg = "Processes are external I/O: call the gateway, and spawn only inside integrations/<domain>/providers/."
+"httpx".msg = "Raw HTTP is external I/O: call the domain's gateway; only integrations/<domain>/providers/ may use httpx."
+"requests".msg = "Use httpx inside a provider (integrations/<domain>/providers/) behind its gateway."
+"urllib.request".msg = "Use httpx inside a provider (integrations/<domain>/providers/) behind its gateway."
+
+[lint.per-file-ignores]
+"**/core/clock.py" = ["TID251"]
+"**/integrations/**/providers/**" = ["TID251"]
+"**/tests/**" = ["S101", "PLR2004", "ANN401"]
+
+[format]
+docstring-code-format = true

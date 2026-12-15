@@ -1,0 +1,50 @@
+name: ci-agent
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "agent/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "ruff.toml"
+      - "mypy.ini"
+      - ".importlinter"
+      - "scripts/**"
+      - ".github/workflows/ci-agent.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install (lockfile must be up to date)
+        run: uv sync --locked
+      - name: Format
+        run: uv run --frozen ruff format --check agent
+      - name: Lint
+        run: uv run --frozen ruff check agent
+      - name: Types (strict)
+        run: uv run --frozen mypy agent/src agent/tests
+      - name: Import boundaries
+        run: uv run --frozen lint-imports
+      - name: Repo rules
+        run: scripts/check-rules.sh
+      - name: Tests
+        run: uv run --frozen pytest agent/tests
+      - name: Build
+        run: uv build --package pagerless

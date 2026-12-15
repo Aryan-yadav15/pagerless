@@ -1,0 +1,36 @@
+# Protected file: changes need the owner's OK. Install with `make setup`.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types: [python]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy (strict)
+        entry: make types
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: import-boundaries
+        name: import boundaries
+        entry: make boundaries
+        language: system
+        pass_filenames: false
+        types: [python]
+      - id: repo-rules
+        name: repo rules (issue-linked to-dos, suppression baseline)
+        entry: scripts/check-rules.sh
+        language: system
+        pass_filenames: false

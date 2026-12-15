@@ -1,0 +1,52 @@
+# pagerless
+
+**Break a real backend on purpose. Let a multi-agent AI diagnose it before you're awake.**
+
+pagerless is two things:
+
+1. **A lab** you can break: a small, realistic backend (API, Redis, Postgres, worker) with metrics, logs and traces already wired up. `lab break cache-down` causes a real incident; `lab heal` fixes it. Runs on your laptop with Docker, or on AWS.
+2. **An AI SRE agent**: when an alert fires, plain code gathers the evidence (metrics, logs, traces, recent deploys), specialist agents analyse it in parallel, and a lead agent ranks the likely causes into a brief, with the suspect commit and a draft patch when the bug is in code.
+
+Goal: a first update within **30 seconds** of the alert and a full brief within **2 minutes**.
+
+> **Read-only by design.** The agent never changes the system it investigates. Every fix is a suggestion a human approves.
+
+**Status:** early. The project skeleton is in place; the roadmap is in [`docs/PLAN.md`](docs/PLAN.md).
+
+## How it works
+```mermaid
+flowchart LR
+  A[Alert] --> C[Evidence collector<br/>metrics · logs · traces · changes]
+  C --> I[Infra agent] & L[Logs agent] & G[Change agent] & K[Code agent]
+  I & L & G & K --> D[Lead agent<br/>rank · verify once]
+  D --> B[Brief<br/>causes · evidence · patch]
+```
+
+## Quick start
+Requires [uv](https://docs.astral.sh/uv/) and Python 3.13 (uv installs it for you).
+```bash
+cp .env.example .env
+make setup     # install dependencies and git hooks
+make check     # format, lint, strict types, import boundaries, tests
+make run-lab   # lab API on http://127.0.0.1:8000/health
+uv run pagerless --help
+```
+
+## Repository
+| Folder | What |
+|---|---|
+| `lab/` | The target system you break (FastAPI) |
+| `agent/` | The AI SRE (`pagerless` CLI and package) |
+| `bench/` | Scenarios with known answers, and the scorecard |
+| `deploy/local/` | Docker Compose and observability stack (coming in Phase 2) |
+| `infra/` | Terraform for AWS mode (coming in Phase 7) |
+| `docs/` | Plan, progress, incidents, architecture decisions |
+
+## Privacy
+When the agent uses a hosted model, the evidence it sends (log excerpts, metrics, stack traces, code) leaves your machine. Use the lab with generated data, and keep secrets out of logs. A local-model provider is on the roadmap.
+
+## Contributing
+New chaos scenarios are the easiest place to start: see "Add a chaos scenario" in [`CLAUDE.md`](CLAUDE.md) §14. Run `make check` before opening a PR.
+
+## License
+MIT

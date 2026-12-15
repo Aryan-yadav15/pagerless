@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+!.env.test
+*.pem
+*.p12
+*.key
+
+# Terraform (lock file IS committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.auto.tfvars
+terraform.tfvars
+
+# Local agent data
+*.sqlite
+*.sqlite3
+.pagerless/
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Setup kit (removed after bootstrap)
+_kit/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

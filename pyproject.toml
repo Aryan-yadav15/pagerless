@@ -1,0 +1,33 @@
+# uv workspace root: one lockfile and one virtualenv for both parts.
+# Lint and type configs live in ruff.toml, mypy.ini and .importlinter (protected files).
+[project]
+name = "pagerless-workspace"
+version = "0.0.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["pagerless", "pagerless-lab"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["lab", "agent"]
+
+[tool.uv.sources]
+pagerless = { workspace = true }
+pagerless-lab = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "httpx2==2.18.1",
+    "import-linter==2.17",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["lab/tests", "agent/tests"]
+addopts = ["--import-mode=importlib", "--strict-markers", "-q"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

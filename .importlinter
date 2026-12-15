@@ -1,0 +1,58 @@
+# Import boundaries (CLAUDE.md §2). Protected file: changes need the owner's OK.
+# Each contract name says what to do instead when it fails.
+[importlinter]
+root_packages =
+    pagerless
+    pagerless_lab
+include_external_packages = True
+
+[importlinter:contract:parts-isolated]
+name = The agent and the lab never import each other: the agent sees the lab only through telemetry (gateways)
+type = independence
+modules =
+    pagerless
+    pagerless_lab
+
+[importlinter:contract:agent-layers]
+name = Agent layers: entrypoints -> application -> integrations/store -> domain -> core; move shared code down a layer instead of importing upward
+type = layers
+layers =
+    pagerless.entrypoints
+    pagerless.application
+    pagerless.integrations | pagerless.store
+    pagerless.domain
+    pagerless.core
+
+[importlinter:contract:agent-domain-pure]
+name = Agent domain is pure: no Typer, HTTP, settings or logging frameworks; do I/O in integrations/ or store/ and pass domain models in
+type = forbidden
+source_modules =
+    pagerless.domain
+forbidden_modules =
+    typer
+    httpx
+    fastapi
+    pydantic_settings
+    structlog
+
+[importlinter:contract:agent-providers-private]
+name = Use the gateway, not providers: only integrations/<domain>/gateway.py and container.py may import providers
+type = forbidden
+source_modules =
+    pagerless.application
+    pagerless.entrypoints
+    pagerless.store
+    pagerless.domain
+forbidden_modules =
+    pagerless.integrations.*.providers
+allow_indirect_imports = True
+
+[importlinter:contract:lab-layers]
+name = Lab layers: routes/jobs call services; services use repositories or gateways; models import nothing above; move shared code down a layer
+type = layers
+layers =
+    pagerless_lab.api | pagerless_lab.jobs
+    pagerless_lab.domain.services
+    pagerless_lab.db | pagerless_lab.integrations
+    pagerless_lab.domain.models
+    pagerless_lab.core
