@@ -45,3 +45,6 @@ _kit/
 .DS_Store
 .idea/
 .vscode/
+
+# Private learning notes for this project (never commit)
+learning/

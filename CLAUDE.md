@@ -317,7 +317,7 @@ Not applicable: there is no UI. Grafana dashboards are provisioned as code in `d
 - ❌ **Any agent action that changes the investigated system** — no writes, restarts, deploys, scaling or pushes. Ever.
 - ❌ Pointing the agent or chaos commands at infrastructure the user doesn't own.
 - ❌ Real customer data or secrets in the lab, fixtures or recorded evidence.
-- ❌ Personal notes, study material or learning logs in this repo (it's public).
+- ❌ Committing personal notes or study material (the repo is public; `learning/` is gitignored for that).
 
 ---
 
