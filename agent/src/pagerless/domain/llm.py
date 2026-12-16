@@ -16,6 +16,13 @@ class LlmRequest(DomainModel):
     prompt: str = Field(min_length=1, max_length=MAX_PROMPT_CHARS)
 
 
+class Prompt(DomainModel):
+    """A versioned prompt file's content. `id` is the file stem, e.g. `infra_agent.v1`."""
+
+    id: ShortText
+    text: str = Field(min_length=1, max_length=MAX_SYSTEM_CHARS)
+
+
 class LlmUsage(DomainModel):
     input_tokens: Count = 0
     output_tokens: Count = 0

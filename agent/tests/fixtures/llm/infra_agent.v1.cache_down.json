@@ -1,0 +1,12 @@
+{
+  "status": "suspected",
+  "suspected_cause": "Redis went down at 10:01; with no cache every read falls through to Postgres, saturating its connections and CPU and pushing API p95 latency up.",
+  "evidence": [
+    {"evidence_id": "m_redis_up", "observation": "redis up drops from 1 to 0 at 10:01"},
+    {"evidence_id": "m_cache_hit_ratio", "observation": "cache hit ratio falls from 0.94 to 0 at 10:01"},
+    {"evidence_id": "m_db_active_connections", "observation": "postgres connections rise from ~6 to ~47 of 50 at 10:01"},
+    {"evidence_id": "m_api_latency_p95", "observation": "p95 latency rises from ~45 ms to ~780 ms at 10:01"},
+    {"evidence_id": "m_api_request_rate", "observation": "request rate flat at ~120 req/s: not a traffic spike"}
+  ],
+  "confidence": 0.85
+}

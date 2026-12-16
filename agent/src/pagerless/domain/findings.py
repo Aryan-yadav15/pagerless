@@ -45,12 +45,23 @@ class FindingStatus(StrEnum):
     INCONCLUSIVE = "inconclusive"
 
 
-class Finding(DomainModel):
-    agent: AgentName
-    status: FindingStatus
-    suspected_cause: LongText | None
-    evidence: tuple[Citation, ...] = Field(default=(), max_length=MAX_CITATIONS)
-    confidence: Confidence
+class FindingDraft(DomainModel):
+    """What a specialist model returns. Field descriptions reach the model via the JSON Schema."""
+
+    status: FindingStatus = Field(
+        description="'suspected' if the evidence points to a cause, else 'inconclusive'."
+    )
+    suspected_cause: LongText | None = Field(
+        description="One or two sentences naming the most likely cause; null if inconclusive."
+    )
+    evidence: tuple[Citation, ...] = Field(
+        default=(),
+        max_length=MAX_CITATIONS,
+        description="Bundle items that support the cause, by their exact `id`.",
+    )
+    confidence: Confidence = Field(
+        description="0.0-1.0: how strongly the cited evidence supports the cause."
+    )
 
     @model_validator(mode="after")
     def _suspected_needs_cause_and_evidence(self) -> Self:
@@ -59,6 +70,20 @@ class Finding(DomainModel):
         ):
             raise ValueError("a suspected finding needs a cause and at least one citation")
         return self
+
+    @property
+    def cited_ids(self) -> frozenset[str]:
+        return frozenset(c.evidence_id for c in self.evidence)
+
+
+class Finding(FindingDraft):
+    """A draft plus who produced it. `agent` is set by code, never by the model."""
+
+    agent: AgentName
+
+    @classmethod
+    def from_draft(cls, agent: AgentName, draft: FindingDraft) -> Self:
+        return cls.model_validate(draft.model_dump() | {"agent": agent})
 
 
 class Hypothesis(DomainModel):

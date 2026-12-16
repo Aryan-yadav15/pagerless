@@ -53,15 +53,18 @@
     }
   },
   "additionalProperties": false,
+  "description": "A draft plus who produced it. `agent` is set by code, never by the model.",
   "properties": {
     "agent": {
       "$ref": "#/$defs/AgentName"
     },
     "confidence": {
-      "$ref": "#/$defs/Confidence"
+      "$ref": "#/$defs/Confidence",
+      "description": "0.0-1.0: how strongly the cited evidence supports the cause."
     },
     "evidence": {
       "default": [],
+      "description": "Bundle items that support the cause, by their exact `id`.",
       "items": {
         "$ref": "#/$defs/Citation"
       },
@@ -70,7 +73,8 @@
       "type": "array"
     },
     "status": {
-      "$ref": "#/$defs/FindingStatus"
+      "$ref": "#/$defs/FindingStatus",
+      "description": "'suspected' if the evidence points to a cause, else 'inconclusive'."
     },
     "suspected_cause": {
       "anyOf": [
@@ -80,14 +84,15 @@
         {
           "type": "null"
         }
-      ]
+      ],
+      "description": "One or two sentences naming the most likely cause; null if inconclusive."
     }
   },
   "required": [
-    "agent",
     "status",
     "suspected_cause",
-    "confidence"
+    "confidence",
+    "agent"
   ],
   "title": "Finding",
   "type": "object"

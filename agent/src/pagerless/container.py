@@ -3,15 +3,24 @@
 The only module allowed to import `integrations/<domain>/providers/` (enforced by import-linter).
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
+from pagerless.application.agents.infra.agent import PROMPT_ID as INFRA_PROMPT_ID
 from pagerless.core.clock import Clock, SystemClock
 from pagerless.core.config import AgentSettings, LlmProviderName
+from pagerless.core.errors import ConfigError
+from pagerless.core.result import Err
+from pagerless.domain.llm import Prompt
 from pagerless.integrations.llm.base import LlmProvider
 from pagerless.integrations.llm.gateway import LlmGateway
 from pagerless.integrations.llm.providers.claude_code import ClaudeCodeLlmProvider
 from pagerless.integrations.llm.providers.fake import FakeLlmProvider
+from pagerless.store.prompts import FilePromptRepository
+
+PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
+PROMPT_IDS = (INFRA_PROMPT_ID,)
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,18 +28,31 @@ class Container:
     settings: AgentSettings
     clock: Clock
     llm: LlmGateway
+    prompts: Mapping[str, Prompt]
 
 
 def build_container(settings: AgentSettings) -> Container:
     clock = SystemClock()
     llm = LlmGateway(_llm_providers(settings, clock), settings.llm, clock)
-    return Container(settings=settings, clock=clock, llm=llm)
+    return Container(settings=settings, clock=clock, llm=llm, prompts=_load_prompts())
+
+
+def _load_prompts() -> dict[str, Prompt]:
+    """Fail at startup, not mid-investigation, if a prompt file is missing."""
+    repository = FilePromptRepository(PROMPTS_DIR)
+    prompts: dict[str, Prompt] = {}
+    for prompt_id in PROMPT_IDS:
+        result = repository.get(prompt_id)
+        if isinstance(result, Err):
+            raise ConfigError(result.error.message)
+        prompts[prompt_id] = result.value
+    return prompts
 
 
 def _llm_providers(settings: AgentSettings, clock: Clock) -> list[LlmProvider]:
     factories: dict[LlmProviderName, Callable[[], LlmProvider]] = {
         LlmProviderName.CLAUDE_CODE: lambda: ClaudeCodeLlmProvider(settings.llm.claude_code),
-        # Offline demos load recorded answers here once agents exist (Phase 1, task 5).
+        # No recordings here: tests and offline runs build their own FakeLlmProvider.
         LlmProviderName.FAKE: lambda: FakeLlmProvider(responses={}, clock=clock),
     }
     return [factories[name]() for name in settings.llm.providers]
