@@ -6,9 +6,9 @@
 ---
 
 ## Current Snapshot
-- **Phase:** 1 — LLM spike: built and measured; closes once the owner confirms Claude Code plan terms for automated use
-- **Current focus:** branch `feat/phase1-llm-spike`
-- **Next up:** owner terms check → Phase 2 (local lab + `cache-down`)
+- **Phase:** 1 — LLM spike ✅ done; next is Phase 2 — local lab + `cache-down`
+- **Current focus:** branch `feat/phase1-llm-spike` (not yet pushed)
+- **Next up:** Phase 2: lab app, Redis, Postgres, Compose, OTel → Prometheus/Loki/Tempo/Grafana, `lab break/heal`
 - **Blocked on:** —
 - **Last updated:** 2026-12-16 by claude
 
@@ -18,7 +18,7 @@
 | Phase | Status | Started | Done | Notes |
 |---|---|---|---|---|
 | 0. Setup | ✅ Done | 2026-12-15 | 2026-12-15 | Skeleton, rules, CI, ADRs 0001–0005 |
-| 1. LLM spike | 🟦 In progress | 2026-12-16 | | 3/3 correct and valid, ~11.3 s per call ([0006](adr/0006-locked-down-claude-p-invocation.md)); terms check open |
+| 1. LLM spike | ✅ Done | 2026-12-16 | 2026-12-16 | 3/3 correct and valid, ~11.3 s per call; terms: individual use OK, never as a service ([0006](adr/0006-locked-down-claude-p-invocation.md)) |
 | 2. Local lab + `cache-down` | ⬜ Not started | | | |
 | 3. Evidence collector | ⬜ Not started | | | |
 | 4. Multi-agent investigation | ⬜ Not started | | | |
@@ -94,3 +94,5 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2 | `core/` duplicated in lab and agent (by design, ADR 0001) | both | Low | Revisit if they diverge |
 | 3 | ~11.6k input tokens per specialist call (indented metric JSON) | agent / prompting | Low | Compact rendering if latency or limits get tight |
 | 4 | Logs print to stdout, mixed with CLI output | agent / core logging | Low | Route logs to stderr when the CLI grows |
+| 5 | Injected text can push `confidence` to 1.0 (passes the 0–1 schema) | agent / lead | Medium | Phase 4: code caps confidence (e.g. by number of agreeing independent sources) |
+| 6 | README must say: own login, individual use; services need an API-key provider | docs | Medium | Phase 8 launch docs, earlier if the repo goes public |

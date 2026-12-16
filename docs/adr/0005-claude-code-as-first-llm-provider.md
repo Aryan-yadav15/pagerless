@@ -1,6 +1,6 @@
 # 0005 — `claude -p` as the first LLM provider
 
-- **Status:** Accepted. Latency and validity validated in Phase 1 (see [0006](0006-locked-down-claude-p-invocation.md)); plan-terms check open
+- **Status:** Accepted. Latency and validity validated in Phase 1 (see [0006](0006-locked-down-claude-p-invocation.md)); terms checked (individual use only)
 - **Date:** 2026-12-15
 - **Deciders:** owner + Claude
 

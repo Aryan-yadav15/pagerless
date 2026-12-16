@@ -40,7 +40,7 @@ Facts measured on Claude Code 2.1.311, macOS, default model (`claude-opus-5-5`):
 - Good: the 30 s first update and 2 min brief look reachable. Specialists run in parallel (about 11–15 s), then the lead runs once (about 11 s).
 - Bad / trade-offs: about 11.6k input tokens per specialist call, mostly metric points as indented JSON. Compacting the rendering (fewer points, no indent) is the first lever if latency or limits get tight.
 - Follow-ups:
-  - The owner confirms the Claude Code plan terms allow this automated use before benchmark runs (ADR 0005).
+  - Terms checked 2026-12-16 against https://code.claude.com/docs/en/legal-and-compliance. Each user running the unmodified binary with their own subscription for "ordinary, individual usage" is allowed. The page forbids routing requests through plan credentials "on behalf of their users" and collecting or intermediating credentials, so pagerless never handles credentials. Anyone running pagerless as a service for others must use an API-key provider (the README must say so). Scripted calls share the user's 5-hour and weekly limits; use `PAGERLESS_LLM__CLAUDE_CODE__MODEL` (e.g. `sonnet`) for routine and benchmark runs to spare the Opus allowance.
   - Record the CLI version in each investigation's metadata (Phase 4).
   - Re-record `agent/tests/fixtures/claude_code/success.json` when the CLI's output format changes.
 
