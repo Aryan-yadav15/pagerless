@@ -6,11 +6,11 @@
 ---
 
 ## Current Snapshot
-- **Phase:** 0 — Setup ✅ done; next is Phase 1 — LLM spike (see PLAN.md §10)
-- **Current focus:** —
-- **Next up:** `Finding`/`Brief` schemas, `LlmProvider` protocol + `LlmGateway`, `FakeLlmProvider`, `ClaudeCodeLlmProvider`; one infra agent over a hand-written `cache-down` bundle
+- **Phase:** 1 — LLM spike: built and measured; closes once the owner confirms Claude Code plan terms for automated use
+- **Current focus:** branch `feat/phase1-llm-spike`
+- **Next up:** owner terms check → Phase 2 (local lab + `cache-down`)
 - **Blocked on:** —
-- **Last updated:** 2026-12-15 by claude
+- **Last updated:** 2026-12-16 by claude
 
 ---
 
@@ -18,7 +18,7 @@
 | Phase | Status | Started | Done | Notes |
 |---|---|---|---|---|
 | 0. Setup | ✅ Done | 2026-12-15 | 2026-12-15 | Skeleton, rules, CI, ADRs 0001–0005 |
-| 1. LLM spike | ⬜ Not started | | | Riskiest unknown: `claude -p` latency, validity, limits |
+| 1. LLM spike | 🟦 In progress | 2026-12-16 | | 3/3 correct and valid, ~11.3 s per call ([0006](adr/0006-locked-down-claude-p-invocation.md)); terms check open |
 | 2. Local lab + `cache-down` | ⬜ Not started | | | |
 | 3. Evidence collector | ⬜ Not started | | | |
 | 4. Multi-agent investigation | ⬜ Not started | | | |
@@ -35,12 +35,12 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 ### Gateways & Providers
 | Gateway | Providers (priority order) | Status |
 |---|---|---|
-| — | — | None yet (Phase 1 adds `LlmGateway`) |
+| `LlmGateway` | config order: `ClaudeCodeLlmProvider` (default) · `FakeLlmProvider` (tests/offline only) | ✅ schema validation + 1 retry, timeout, breaker, concurrency cap; contract suite |
 
 ### Agents
 | Agent | Status | Flag | Notes |
 |---|---|---|---|
-| — | | | |
+| `infra_agent` | ✅ spike | none yet (only `pagerless spike infra` runs it); flag lands with the graph | Metrics slice; prompt `infra_agent.v1`; golden test on `cache_down.json` |
 
 ### Chaos scenarios
 | Scenario | Status | Expected diagnosis in `bench/scenarios.yaml` |
@@ -52,6 +52,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 |---|---|---|
 | lab `GET /health`, `GET /ready` | ✅ | Envelope + version; readiness checks deps from Phase 2 |
 | `pagerless version`, `pagerless doctor` | ✅ | CLI exit codes: 0 ok, 1 inconclusive, 2 usage, 3 provider failure |
+| `pagerless spike infra --bundle <file> [--runs N]` | ✅ | Phase 1 measurement tool |
 
 ---
 
@@ -66,6 +67,11 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2026-12-15 | Notifications modular; console + Markdown first | Being notified matters, the channel doesn't | — |
 | 2026-12-15 | No Kubernetes for now | Compose + ECS first | — |
 | 2026-12-15 | Ruff N818 off | Typed errors are values in `Err`, not exceptions | — |
+| 2026-12-16 | Format check (schema) in the gateway with 1 retry; meaning check (citations) in the agent | Gateway can't know the bundle; agent can't fix JSON uniformly | — |
+| 2026-12-16 | Full PLAN §6 domain model now, not minimal | Owner's call: stable contracts early; schemas are generated so drift is visible | — |
+| 2026-12-16 | Fake LLM is never a production fallback | An outage must not become a confident fake diagnosis | — |
+| 2026-12-16 | Locked-down `claude -p` flags; spike results | No user hooks/MCP/CLAUDE.md/tools; ~4× faster | [0006](adr/0006-locked-down-claude-p-invocation.md) |
+| 2026-12-16 | LLM settings from env for now, YAML later | Avoid adding pyyaml until `agents.yaml` (Phase 4) needs it | — |
 
 ---
 
@@ -86,3 +92,5 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 |---|---|---|---|---|
 | 1 | drain3 last released 2022 (declares Python 3.6–3.7) | agent / collector | Low | Verify in Phase 3; replace with a small grouper if it fails |
 | 2 | `core/` duplicated in lab and agent (by design, ADR 0001) | both | Low | Revisit if they diverge |
+| 3 | ~11.6k input tokens per specialist call (indented metric JSON) | agent / prompting | Low | Compact rendering if latency or limits get tight |
+| 4 | Logs print to stdout, mixed with CLI output | agent / core logging | Low | Route logs to stderr when the CLI grows |
