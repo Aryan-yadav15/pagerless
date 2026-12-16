@@ -1,0 +1,214 @@
+{
+  "$defs": {
+    "BriefStatus": {
+      "enum": [
+        "ranked",
+        "inconclusive"
+      ],
+      "title": "BriefStatus",
+      "type": "string"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "Points at one bundle item and says what it shows. Code checks the id exists.",
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "observation": {
+          "$ref": "#/$defs/LongText"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "observation"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "DurationMs": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "EvidenceId": {
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "cause": {
+          "$ref": "#/$defs/LongText"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "owner_hint": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShortText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "rank": {
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "suggested_actions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LongText"
+          },
+          "maxItems": 5,
+          "title": "Suggested Actions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rank",
+        "cause",
+        "evidence",
+        "confidence"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "LongText": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Patch": {
+      "additionalProperties": false,
+      "description": "A draft for a human to review. Never applied by the agent (CLAUDE.md \u00a726).",
+      "properties": {
+        "file_path": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "rationale": {
+          "$ref": "#/$defs/LongText"
+        },
+        "unified_diff": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Unified Diff",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file_path",
+        "unified_diff",
+        "rationale"
+      ],
+      "title": "Patch",
+      "type": "object"
+    },
+    "ShortText": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Timings": {
+      "additionalProperties": false,
+      "properties": {
+        "brief_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "first_update_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Timings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "hypotheses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Hypothesis"
+      },
+      "maxItems": 5,
+      "title": "Hypotheses",
+      "type": "array"
+    },
+    "investigation_id": {
+      "$ref": "#/$defs/ShortText"
+    },
+    "patch": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Patch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "status": {
+      "$ref": "#/$defs/BriefStatus"
+    },
+    "timings": {
+      "$ref": "#/$defs/Timings",
+      "default": {
+        "brief_ms": null,
+        "evidence_ms": null,
+        "first_update_ms": null
+      }
+    }
+  },
+  "required": [
+    "investigation_id",
+    "status"
+  ],
+  "title": "Brief",
+  "type": "object"
+}

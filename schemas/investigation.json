@@ -1,0 +1,163 @@
+{
+  "$defs": {
+    "Cost": {
+      "additionalProperties": false,
+      "description": "Money in integer micro-units plus a currency code; never floats (CLAUDE.md \u00a76).",
+      "properties": {
+        "amount_micros": {
+          "$ref": "#/$defs/Count",
+          "default": 0
+        },
+        "currency": {
+          "default": "USD",
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        },
+        "input_tokens": {
+          "$ref": "#/$defs/Count",
+          "default": 0
+        },
+        "llm_calls": {
+          "$ref": "#/$defs/Count",
+          "default": 0
+        },
+        "output_tokens": {
+          "$ref": "#/$defs/Count",
+          "default": 0
+        }
+      },
+      "title": "Cost",
+      "type": "object"
+    },
+    "Count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "DurationMs": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "InvestigationStatus": {
+      "enum": [
+        "received",
+        "collecting",
+        "investigating",
+        "completed",
+        "failed"
+      ],
+      "title": "InvestigationStatus",
+      "type": "string"
+    },
+    "ShortText": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Timings": {
+      "additionalProperties": false,
+      "properties": {
+        "brief_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "evidence_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "first_update_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DurationMs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Timings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alert_fingerprint": {
+      "$ref": "#/$defs/ShortText"
+    },
+    "brief_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bundle_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "cost": {
+      "$ref": "#/$defs/Cost",
+      "default": {
+        "amount_micros": 0,
+        "currency": "USD",
+        "input_tokens": 0,
+        "llm_calls": 0,
+        "output_tokens": 0
+      }
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/ShortText"
+    },
+    "status": {
+      "$ref": "#/$defs/InvestigationStatus"
+    },
+    "timings": {
+      "$ref": "#/$defs/Timings",
+      "default": {
+        "brief_ms": null,
+        "evidence_ms": null,
+        "first_update_ms": null
+      }
+    }
+  },
+  "required": [
+    "id",
+    "alert_fingerprint",
+    "status",
+    "created_at"
+  ],
+  "title": "Investigation",
+  "type": "object"
+}

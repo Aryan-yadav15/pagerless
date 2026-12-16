@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "AgentName": {
+      "enum": [
+        "infra_agent",
+        "logs_agent",
+        "change_agent",
+        "code_agent",
+        "lead_agent"
+      ],
+      "title": "AgentName",
+      "type": "string"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "description": "Points at one bundle item and says what it shows. Code checks the id exists.",
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "observation": {
+          "$ref": "#/$defs/LongText"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "observation"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "type": "number"
+    },
+    "EvidenceId": {
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "FindingStatus": {
+      "enum": [
+        "suspected",
+        "inconclusive"
+      ],
+      "title": "FindingStatus",
+      "type": "string"
+    },
+    "LongText": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "agent": {
+      "$ref": "#/$defs/AgentName"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "maxItems": 20,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/FindingStatus"
+    },
+    "suspected_cause": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LongText"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "agent",
+    "status",
+    "suspected_cause",
+    "confidence"
+  ],
+  "title": "Finding",
+  "type": "object"
+}

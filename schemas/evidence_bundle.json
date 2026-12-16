@@ -1,0 +1,447 @@
+{
+  "$defs": {
+    "Alert": {
+      "additionalProperties": false,
+      "description": "`fingerprint` identifies the same alert across re-sends; the store dedupes on it.",
+      "properties": {
+        "fingerprint": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "id": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "labels": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ShortText"
+          },
+          "maxProperties": 50,
+          "propertyNames": {
+            "$ref": "#/$defs/ShortText"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "name": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "service": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "source": {
+          "$ref": "#/$defs/AlertSource"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "fingerprint",
+        "source",
+        "name",
+        "service",
+        "severity",
+        "started_at"
+      ],
+      "title": "Alert",
+      "type": "object"
+    },
+    "AlertSource": {
+      "enum": [
+        "alertmanager",
+        "cloudwatch",
+        "manual"
+      ],
+      "title": "AlertSource",
+      "type": "string"
+    },
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "commit_sha": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommitSha"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "kind": {
+          "$ref": "#/$defs/ChangeKind"
+        },
+        "service": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "summary": {
+          "$ref": "#/$defs/LongText"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "service",
+        "at",
+        "summary"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "ChangeKind": {
+      "enum": [
+        "deploy",
+        "config",
+        "infra"
+      ],
+      "title": "ChangeKind",
+      "type": "string"
+    },
+    "CommitSha": {
+      "pattern": "^[0-9a-f]{7,40}$",
+      "type": "string"
+    },
+    "Count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "EvidenceId": {
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "EvidenceSource": {
+      "enum": [
+        "metrics",
+        "logs",
+        "traces",
+        "changes",
+        "code"
+      ],
+      "title": "EvidenceSource",
+      "type": "string"
+    },
+    "LogLevel": {
+      "enum": [
+        "debug",
+        "info",
+        "warning",
+        "error",
+        "critical"
+      ],
+      "title": "LogLevel",
+      "type": "string"
+    },
+    "LogPattern": {
+      "additionalProperties": false,
+      "description": "Error logs grouped by template (Drain3), so agents see shapes and counts, not raw floods.",
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/Count"
+        },
+        "examples": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LongText"
+          },
+          "maxItems": 3,
+          "title": "Examples",
+          "type": "array"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "title": "First Seen",
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "title": "Last Seen",
+          "type": "string"
+        },
+        "level": {
+          "$ref": "#/$defs/LogLevel"
+        },
+        "service": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "template": {
+          "$ref": "#/$defs/LongText"
+        }
+      },
+      "required": [
+        "id",
+        "service",
+        "level",
+        "template",
+        "count",
+        "first_seen",
+        "last_seen"
+      ],
+      "title": "LogPattern",
+      "type": "object"
+    },
+    "LongText": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "MetricPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "value"
+      ],
+      "title": "MetricPoint",
+      "type": "object"
+    },
+    "MetricSeries": {
+      "additionalProperties": false,
+      "description": "A named series, already resolved; the backend's query language never reaches the domain.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "labels": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ShortText"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/ShortText"
+          },
+          "title": "Labels",
+          "type": "object"
+        },
+        "name": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/MetricPoint"
+          },
+          "maxItems": 720,
+          "title": "Points",
+          "type": "array"
+        },
+        "service": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "unit": {
+          "$ref": "#/$defs/ShortText"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "unit",
+        "service",
+        "points"
+      ],
+      "title": "MetricSeries",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "warning",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "ShortText": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "StackFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "file_path": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "function": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "line": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "file_path",
+        "line",
+        "function"
+      ],
+      "title": "StackFrame",
+      "type": "object"
+    },
+    "StackTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "$ref": "#/$defs/Count"
+        },
+        "exception_type": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/StackFrame"
+          },
+          "maxItems": 50,
+          "title": "Frames",
+          "type": "array"
+        },
+        "id": {
+          "$ref": "#/$defs/EvidenceId"
+        },
+        "message": {
+          "$ref": "#/$defs/LongText"
+        },
+        "service": {
+          "$ref": "#/$defs/ShortText"
+        },
+        "trace_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ShortText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "service",
+        "exception_type",
+        "message",
+        "count",
+        "frames"
+      ],
+      "title": "StackTrace",
+      "type": "object"
+    },
+    "TimeWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "TimeWindow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Read-only input to every agent. A source that failed is listed, never silently empty.",
+  "properties": {
+    "alert": {
+      "$ref": "#/$defs/Alert"
+    },
+    "changes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Change"
+      },
+      "maxItems": 100,
+      "title": "Changes",
+      "type": "array"
+    },
+    "live_commit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/CommitSha"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "log_patterns": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/LogPattern"
+      },
+      "maxItems": 100,
+      "title": "Log Patterns",
+      "type": "array"
+    },
+    "metrics": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MetricSeries"
+      },
+      "maxItems": 100,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "missing_sources": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EvidenceSource"
+      },
+      "title": "Missing Sources",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "stack_traces": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StackTrace"
+      },
+      "maxItems": 100,
+      "title": "Stack Traces",
+      "type": "array"
+    },
+    "window": {
+      "$ref": "#/$defs/TimeWindow"
+    }
+  },
+  "required": [
+    "alert",
+    "window",
+    "live_commit"
+  ],
+  "title": "EvidenceBundle",
+  "type": "object"
+}

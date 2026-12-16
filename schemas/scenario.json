@@ -1,0 +1,97 @@
+{
+  "$defs": {
+    "LongText": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "ScenarioId": {
+      "enum": [
+        "cache-down",
+        "n-plus-one",
+        "pool-exhaustion",
+        "ttl-change",
+        "slow-query",
+        "traffic-spike",
+        "noisy-neighbour"
+      ],
+      "title": "ScenarioId",
+      "type": "string"
+    },
+    "ScenarioType": {
+      "enum": [
+        "infra",
+        "code",
+        "config",
+        "traffic"
+      ],
+      "title": "ScenarioType",
+      "type": "string"
+    },
+    "ShortText": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Commands are argv lists, run without a shell, against the user's own lab only.",
+  "properties": {
+    "break_command": {
+      "items": {
+        "$ref": "#/$defs/ShortText"
+      },
+      "minItems": 1,
+      "title": "Break Command",
+      "type": "array"
+    },
+    "expected_cause": {
+      "$ref": "#/$defs/LongText"
+    },
+    "expected_file": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expected_function": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShortText"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "heal_command": {
+      "items": {
+        "$ref": "#/$defs/ShortText"
+      },
+      "minItems": 1,
+      "title": "Heal Command",
+      "type": "array"
+    },
+    "id": {
+      "$ref": "#/$defs/ScenarioId"
+    },
+    "type": {
+      "$ref": "#/$defs/ScenarioType"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "break_command",
+    "heal_command",
+    "expected_cause"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}
