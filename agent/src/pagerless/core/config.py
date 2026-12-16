@@ -1,8 +1,9 @@
 """Agent settings from `PAGERLESS_*` environment variables. Startup fails fast on missing values."""
 
+from enum import StrEnum
 from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from pagerless.core.errors import ConfigError
@@ -11,11 +12,34 @@ type Environment = Literal["local", "aws", "test"]
 type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 
+class LlmProviderName(StrEnum):
+    CLAUDE_CODE = "claude_code"
+    FAKE = "fake"
+
+
+class LlmSettings(BaseModel):
+    """`providers` is the fallback order. Fake is never a production fallback: it would turn an
+    outage into confident fake diagnoses. Use it explicitly for tests and offline demos."""
+
+    model_config = ConfigDict(frozen=True)
+
+    providers: tuple[LlmProviderName, ...] = Field(
+        default=(LlmProviderName.CLAUDE_CODE,), min_length=1
+    )
+    timeout_s: float = Field(default=120.0, gt=0)
+    max_concurrency: int = Field(default=3, ge=1)
+    breaker_failures: int = Field(default=3, ge=1)
+    breaker_reset_s: float = Field(default=60.0, gt=0)
+
+
 class AgentSettings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="PAGERLESS_", frozen=True, extra="ignore")
+    model_config = SettingsConfigDict(
+        env_prefix="PAGERLESS_", env_nested_delimiter="__", frozen=True, extra="ignore"
+    )
 
     env: Environment
     log_level: LogLevel = "INFO"
+    llm: LlmSettings = LlmSettings()
 
 
 def load_settings() -> AgentSettings:
@@ -23,5 +47,7 @@ def load_settings() -> AgentSettings:
     try:
         return AgentSettings()  # values come from PAGERLESS_* environment variables
     except ValidationError as exc:
-        names = ", ".join(f"PAGERLESS_{'.'.join(map(str, e['loc'])).upper()}" for e in exc.errors())
+        names = ", ".join(
+            f"PAGERLESS_{'__'.join(map(str, e['loc'])).upper()}" for e in exc.errors()
+        )
         raise ConfigError(f"Missing or invalid settings: {names}. See .env.example.") from exc
