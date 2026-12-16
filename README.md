@@ -11,7 +11,7 @@ Goal: a first update within **30 seconds** of the alert and a full brief within 
 
 > **Read-only by design.** The agent never changes the system it investigates. Every fix is a suggestion a human approves.
 
-**Status:** early. The project skeleton is in place; the roadmap is in [`docs/PLAN.md`](docs/PLAN.md).
+**Status:** early. Phase 1 is done: the LLM gateway, the Claude Code provider and a first infra agent diagnose a recorded `cache-down` incident correctly (3/3 runs, ~11 s each; see [ADR 0006](docs/adr/0006-locked-down-claude-p-invocation.md)). The lab comes next. Roadmap: [`docs/PLAN.md`](docs/PLAN.md), status: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## How it works
 ```mermaid
@@ -30,7 +30,15 @@ make setup     # install dependencies and git hooks
 make check     # format, lint, strict types, import boundaries, tests
 make run-lab   # lab API on http://127.0.0.1:8000/health
 uv run pagerless --help
+uv run pagerless spike infra --bundle agent/tests/bundles/cache_down.json   # one real model call
 ```
+
+## Using Claude Code as the model
+By default the agent calls the official `claude` CLI (`claude -p`) with **your own** Claude Code login. You need Claude Code installed and signed in.
+- This is meant for **individual use** on systems you own, as Anthropic's [legal and compliance terms](https://code.claude.com/docs/en/legal-and-compliance) describe. pagerless never reads, stores or forwards your credentials, and it runs the binary unmodified.
+- **Don't run pagerless as a service for other people on your subscription.** For that, use an API-key provider (planned).
+- Calls count against your plan's 5-hour and weekly limits. Set `PAGERLESS_LLM__CLAUDE_CODE__MODEL=sonnet` to use a lighter model for routine runs.
+- Calls are locked down: no tools, no user settings or MCP servers, no saved session.
 
 ## Repository
 | Folder | What |

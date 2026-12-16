@@ -95,4 +95,3 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 3 | ~11.6k input tokens per specialist call (indented metric JSON) | agent / prompting | Low | Compact rendering if latency or limits get tight |
 | 4 | Logs print to stdout, mixed with CLI output | agent / core logging | Low | Route logs to stderr when the CLI grows |
 | 5 | Injected text can push `confidence` to 1.0 (passes the 0–1 schema) | agent / lead | Medium | Phase 4: code caps confidence (e.g. by number of agreeing independent sources) |
-| 6 | README must say: own login, individual use; services need an API-key provider | docs | Medium | Phase 8 launch docs, earlier if the repo goes public |
