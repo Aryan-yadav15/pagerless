@@ -9,7 +9,8 @@
 ## Lessons (read first — distilled rules from past incidents)
 | Area | Rule learned | From incident |
 |---|---|---|
-| | | |
+| tests / subprocess | Never wait a fixed time for a child process to start; wait on a signal it writes (a file, a pipe), so `make check` load can't make it flaky | INC-0001 |
+| workflow | Gate commits on `make check`'s exit code (`make check && git commit`), never on a filtered or grepped copy of its output | INC-0001 |
 
 ---
 
@@ -23,7 +24,17 @@ Severity: **S1** wrong critical output / security issue / agent changed a system
 
 ## Incident Log (newest first)
 
-_None yet._
+### INC-0001 — Flaky process-kill test committed red
+- **Date / detected by:** 2026-12-16 · test (`make check` output)
+- **Severity:** S4
+- **Area:** build/CI · `agent/tests/integrations/llm/test_claude_code_provider.py`
+- **Symptom:** `test_cancelled_call_kills_the_process` failed with `FileNotFoundError` on the pid file during the full `make check`, but passed when run alone.
+- **Impact:** one local commit contained a failing test for a few minutes; it was amended before any push.
+- **Root cause:** the test cancelled after a fixed 0.5 s. Under the load of the full check, the stub `claude` script hadn't started yet. The commit went through because the command chained `git commit` after a `grep` of the check output, so the grep's exit code was used, not `make check`'s.
+- **Fix:** the stub writes its pid atomically; the test waits for the pid file, then cancels. Ran 5× in a row green. Commit amended (now `fe89789`).
+- **Prevention:** two Lessons rows above.
+- **Status:** Resolved
+- **Time to resolve:** ~5 min
 
 <!-- Template:
 ### INC-0001 — <short title>

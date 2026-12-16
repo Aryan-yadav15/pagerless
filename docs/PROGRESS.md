@@ -7,8 +7,8 @@
 
 ## Current Snapshot
 - **Phase:** 1 — LLM spike ✅ done; next is Phase 2 — local lab + `cache-down`
-- **Current focus:** branch `feat/phase1-llm-spike` (not yet pushed)
-- **Next up:** Phase 2: lab app, Redis, Postgres, Compose, OTel → Prometheus/Loki/Tempo/Grafana, `lab break/heal`
+- **Current focus:** —
+- **Next up:** Phase 2, task 1: plan the lab app (FastAPI + Redis + Postgres + worker) and its Compose stack
 - **Blocked on:** —
 - **Last updated:** 2026-12-16 by claude
 
@@ -71,11 +71,21 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2026-12-16 | Full PLAN §6 domain model now, not minimal | Owner's call: stable contracts early; schemas are generated so drift is visible | — |
 | 2026-12-16 | Fake LLM is never a production fallback | An outage must not become a confident fake diagnosis | — |
 | 2026-12-16 | Locked-down `claude -p` flags; spike results | No user hooks/MCP/CLAUDE.md/tools; ~4× faster | [0006](adr/0006-locked-down-claude-p-invocation.md) |
+| 2026-12-16 | Repo public on GitHub; no Claude co-author trailers | Owner's call | — |
 | 2026-12-16 | LLM settings from env for now, YAML later | Avoid adding pyyaml until `agents.yaml` (Phase 4) needs it | — |
 
 ---
 
 ## Session Log (newest first)
+
+### 2026-12-16 — Phase 1: LLM spike
+- **Goal:** build the LLM provider layer and one agent; measure `claude -p` latency, validity and terms.
+- **Done:** full PLAN §6 domain models plus generated `schemas/*.json` with a drift test; `LlmGateway` (schema validation + 1 retry, timeout, circuit breaker, concurrency cap, provider fallback); `FakeLlmProvider`; `ClaudeCodeLlmProvider` + `ClaudeCodeMapper` (locked-down flags, recorded 2.1.311 envelope); contract suite over both providers; `infra_agent` + prompt `infra_agent.v1` + hand-written `cache_down.json` golden test; `pagerless spike infra`; ADR 0006; terms checked; repo published at github.com/Aryan-yadav15/pagerless (public), with Claude co-author trailers stripped from history.
+- **Spike result:** 3/3 correct and valid on the first attempt, ~11.3 s and ~11.6k input tokens per call. `--setting-sources ""` cut a trivial call from ~6 s to ~1.4 s.
+- **Changed files / modules:** `agent/src/pagerless/{domain, core/breaker.py, core/config.py, core/clock.py, integrations/llm, application, store/prompts.py, container.py, entrypoints/cli.py}`, `agent/prompts/`, `agent/tests/`, `schemas/`, `scripts/generate_schemas.py`, `.env.example`, `README.md`, ADRs 0005–0006.
+- **Tests:** 55 added (67 total), all passing locally and in CI (first GitHub run: ci-agent, ci-lab and secrets all green).
+- **Open issues / follow-ups:** known issues #3–#5; record the CLI version per investigation (Phase 4); infra flag lands with the graph.
+- **Next session should start with:** Phase 2 planning (`/plan-feature` for the lab).
 
 ### 2026-12-15 — Bootstrap skeleton
 - **Goal:** turn the project plan into a structured, empty-but-working repo.
