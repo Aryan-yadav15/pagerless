@@ -1,0 +1,11 @@
+{
+  "type": "result",
+  "subtype": "error_during_execution",
+  "is_error": true,
+  "api_error_status": null,
+  "num_turns": 1,
+  "duration_ms": 120,
+  "total_cost_usd": 0,
+  "usage": {"input_tokens": 0, "output_tokens": 0},
+  "modelUsage": {}
+}

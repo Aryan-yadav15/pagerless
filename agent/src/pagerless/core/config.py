@@ -17,6 +17,13 @@ class LlmProviderName(StrEnum):
     FAKE = "fake"
 
 
+class ClaudeCodeSettings(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    binary: str = "claude"
+    model: str | None = None  # None = the CLI's default model
+
+
 class LlmSettings(BaseModel):
     """`providers` is the fallback order. Fake is never a production fallback: it would turn an
     outage into confident fake diagnoses. Use it explicitly for tests and offline demos."""
@@ -30,6 +37,7 @@ class LlmSettings(BaseModel):
     max_concurrency: int = Field(default=3, ge=1)
     breaker_failures: int = Field(default=3, ge=1)
     breaker_reset_s: float = Field(default=60.0, gt=0)
+    claude_code: ClaudeCodeSettings = ClaudeCodeSettings()
 
 
 class AgentSettings(BaseSettings):

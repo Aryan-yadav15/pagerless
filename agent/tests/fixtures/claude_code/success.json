@@ -1,0 +1,30 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "api_error_status": null,
+  "num_turns": 2,
+  "duration_ms": 5009,
+  "duration_api_ms": 4457,
+  "result": "{\"cause\":\"Most likely the Redis server is down or not reachable on its port. The process may have crashed, been OOM-killed or restarted, or its pod/container may be gone. \\\"Connection refused\\\" (not a timeout) means the host is reachable but nothing is listening on the port. That points to the Redis process not running or listening on a different port or interface. It does not look like network latency or a firewall drop. The errors started suddenly at 10:02 and are steady (120 so far), which fits a single event at that time, such as a crash, deploy, config change or node eviction. Next checks: Redis process/pod status and restart count, OOM-killer entries in dmesg/kubelet logs, Redis logs around 10:02, any deploys or config changes at 10:02, and whether the service/endpoint still points to a live Redis instance on the expected port.\",\"confidence\":0.7}",
+  "structured_output": {
+    "cause": "Most likely the Redis server is down or not reachable on its port. The process may have crashed, been OOM-killed or restarted, or its pod/container may be gone. \"Connection refused\" (not a timeout) means the host is reachable but nothing is listening on the port. That points to the Redis process not running or listening on a different port or interface. It does not look like network latency or a firewall drop. The errors started suddenly at 10:02 and are steady (120 so far), which fits a single event at that time, such as a crash, deploy, config change or node eviction. Next checks: Redis process/pod status and restart count, OOM-killer entries in dmesg/kubelet logs, Redis logs around 10:02, any deploys or config changes at 10:02, and whether the service/endpoint still points to a live Redis instance on the expected port.",
+    "confidence": 0.7
+  },
+  "total_cost_usd": 0.01584,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1134,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 338
+  },
+  "modelUsage": {
+    "claude-opus-5-5": {
+      "inputTokens": 2,
+      "outputTokens": 338,
+      "costUSD": 0.01584
+    }
+  },
+  "terminal_reason": "completed",
+  "permission_denials": []
+}
