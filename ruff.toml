@@ -40,6 +40,7 @@ ban-relative-imports = "all"
 "subprocess".msg = "Processes are external I/O: call the gateway (e.g. LlmGateway), and spawn only inside integrations/<domain>/providers/."
 "asyncio.create_subprocess_exec".msg = "Processes are external I/O: call the gateway, and spawn only inside integrations/<domain>/providers/."
 "httpx".msg = "Raw HTTP is external I/O: call the domain's gateway; only integrations/<domain>/providers/ may use httpx."
+"httpx2".msg = "Raw HTTP is external I/O: call the domain's gateway; only integrations/<domain>/providers/ may use httpx2."
 "requests".msg = "Use httpx inside a provider (integrations/<domain>/providers/) behind its gateway."
 "urllib.request".msg = "Use httpx inside a provider (integrations/<domain>/providers/) behind its gateway."
 
@@ -47,6 +48,10 @@ ban-relative-imports = "all"
 "**/core/clock.py" = ["TID251"]
 "**/integrations/**/providers/**" = ["TID251"]
 "**/tests/**" = ["S101", "PLR2004", "ANN401"]
+# Provider tests fake the network with httpx2.MockTransport; listed one by one so the other
+# banned APIs (sleep, subprocess) stay banned in tests.
+"**/tests/integrations/llm/test_gemini_provider.py" = ["TID251"]
+"**/tests/integrations/llm/test_provider_contract.py" = ["TID251"]
 
 [format]
 docstring-code-format = true

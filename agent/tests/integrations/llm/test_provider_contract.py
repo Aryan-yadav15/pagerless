@@ -5,16 +5,18 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx2
 import pytest
 
 from pagerless.core.clock import ManualClock
-from pagerless.core.config import ClaudeCodeSettings
+from pagerless.core.config import ClaudeCodeSettings, GeminiSettings
 from pagerless.core.result import Ok
 from pagerless.integrations.llm.base import LlmCall, LlmProvider
 from pagerless.integrations.llm.providers.claude_code import ClaudeCodeLlmProvider
 from pagerless.integrations.llm.providers.fake import FakeLlmProvider
+from pagerless.integrations.llm.providers.gemini import GeminiLlmProvider
 
-FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "claude_code"
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 CALL = LlmCall(
     prompt_version="test_agent.v1",
     system="You are an SRE.",
@@ -30,14 +32,22 @@ def _fake(_: Path) -> LlmProvider:
 
 def _claude_code(tmp_path: Path) -> LlmProvider:
     script = tmp_path / "claude"
-    script.write_text(f"#!/bin/sh\ncat > /dev/null\ncat '{FIXTURES / 'success.json'}'\n")
+    fixture = FIXTURES / "claude_code" / "success.json"
+    script.write_text(f"#!/bin/sh\ncat > /dev/null\ncat '{fixture}'\n")
     script.chmod(0o755)
     return ClaudeCodeLlmProvider(ClaudeCodeSettings(binary=str(script)))
+
+
+def _gemini(_: Path) -> LlmProvider:
+    body = (FIXTURES / "gemini" / "success.synthetic.json").read_bytes()
+    transport = httpx2.MockTransport(lambda _: httpx2.Response(200, content=body))
+    return GeminiLlmProvider(GeminiSettings(), "test-key", transport=transport)
 
 
 FACTORIES: dict[str, Callable[[Path], LlmProvider]] = {
     "fake": _fake,
     "claude_code": _claude_code,
+    "gemini": _gemini,
 }
 
 

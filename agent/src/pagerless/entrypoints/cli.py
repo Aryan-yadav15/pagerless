@@ -13,7 +13,13 @@ from pagerless.application.agents.infra.agent import PROMPT_ID as INFRA_PROMPT_I
 from pagerless.application.agents.infra.agent import infra_agent
 from pagerless.container import Container, build_container
 from pagerless.core.config import load_settings
-from pagerless.core.errors import AppError, ConfigError, InvalidInput, NotFound
+from pagerless.core.errors import (
+    AllProvidersFailed,
+    AppError,
+    ConfigError,
+    InvalidInput,
+    NotFound,
+)
 from pagerless.core.logging import configure_logging
 from pagerless.core.result import Err
 from pagerless.domain.evidence import EvidenceBundle
@@ -59,7 +65,7 @@ def spike_infra(
     for run in range(1, runs + 1):
         result = asyncio.run(infra_agent(evidence, container.llm, prompt))
         if isinstance(result, Err):
-            typer.echo(f"✗ run {run}: {result.error.code}: {result.error.message}", err=True)
+            typer.echo(f"✗ run {run}: {_describe(result.error)}", err=True)
             code = max(code, _exit_code(result.error))
             continue
         meta = " ".join(f"{k}={v}" for k, v in sorted(result.meta.items()))
@@ -86,6 +92,14 @@ def _load_bundle(path: Path) -> EvidenceBundle:
     except (OSError, ValidationError) as exc:
         typer.echo(f"✗ cannot load bundle {path}: {exc}", err=True)
         raise typer.Exit(ExitCode.USAGE) from exc
+
+
+def _describe(error: AppError) -> str:
+    """One line per failure; for "all providers failed", each provider's own reason."""
+    line = f"{error.code}: {error.message}"
+    if isinstance(error, AllProvidersFailed):
+        line += "".join(f"\n    - {cause.code}: {cause.message}" for cause in error.causes)
+    return line
 
 
 def _exit_code(error: AppError) -> ExitCode:

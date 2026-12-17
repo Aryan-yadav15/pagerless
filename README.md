@@ -40,6 +40,16 @@ By default the agent calls the official `claude` CLI (`claude -p`) with **your o
 - Calls count against your plan's 5-hour and weekly limits. Set `PAGERLESS_LLM__CLAUDE_CODE__MODEL=sonnet` to use a lighter model for routine runs.
 - Calls are locked down: no tools, no user settings or MCP servers, no saved session.
 
+## Using Gemini as the model
+pagerless can also call Google's Gemini API with your own API key (from [AI Studio](https://aistudio.google.com)). In `.env`:
+```bash
+PAGERLESS_LLM__PROVIDERS='["gemini"]'      # or '["claude_code", "gemini"]' to fall back to Gemini
+PAGERLESS_LLM__GEMINI__API_KEY=...         # never commit this
+PAGERLESS_LLM__GEMINI__MODEL=gemini-3.5-flash-lite
+```
+- On Google's **unpaid tier, prompts and answers may be used to improve Google's products**. Only send lab data.
+- The response doesn't include a price, so the cost shows as 0. Token counts are reported.
+
 ## Repository
 | Folder | What |
 |---|---|

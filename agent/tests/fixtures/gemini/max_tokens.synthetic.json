@@ -1,0 +1,7 @@
+{
+  "candidates": [
+    {"content": {"role": "model", "parts": [{"text": "{\"status\": \"suspec"}]}, "finishReason": "MAX_TOKENS"}
+  ],
+  "usageMetadata": {"promptTokenCount": 11520, "candidatesTokenCount": 8192},
+  "modelVersion": "gemini-3.5-flash-lite"
+}

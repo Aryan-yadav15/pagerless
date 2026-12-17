@@ -35,7 +35,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 ### Gateways & Providers
 | Gateway | Providers (priority order) | Status |
 |---|---|---|
-| `LlmGateway` | config order: `ClaudeCodeLlmProvider` (default) · `FakeLlmProvider` (tests/offline only) | ✅ schema validation + 1 retry, timeout, breaker, concurrency cap; contract suite |
+| `LlmGateway` | config order: `ClaudeCodeLlmProvider` (default) · `GeminiLlmProvider` (opt-in, API key) · `FakeLlmProvider` (tests/offline only) | ✅ schema validation + 1 retry, timeout, breaker, concurrency cap; contract suite |
 
 ### Agents
 | Agent | Status | Flag | Notes |
@@ -74,6 +74,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2026-12-16 | Repo public on GitHub; no Claude co-author trailers | Owner's call | — |
 | 2026-12-16 | LLM settings from env for now, YAML later | Avoid adding pyyaml until `agents.yaml` (Phase 4) needs it | — |
 | 2026-12-17 | Per-agent evidence models; hidden kinds absent, not empty (owner's catch and decision) | `[]` reads as "none found" to a model; see and cite come from one object | [0007](adr/0007-per-agent-evidence-models.md) |
+| 2026-12-17 | Gemini API provider (opt-in); JSON mode only, schema stays in the prompt | Owner wants to test whether a light model can do the job; native schema dialect not verified | — |
 
 ---
 
@@ -108,3 +109,5 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 5 | Injected text can push `confidence` to 1.0 (passes the 0–1 schema) | agent / lead | Medium | Phase 4: code caps confidence (e.g. by number of agreeing independent sources) |
 | 6 | A large bundle can render past `LlmRequest.prompt`'s 400k-char limit; building the request then raises `ValidationError` instead of returning `Err` (CLAUDE.md §7) | agent / prompting | Medium | Phase 3, with real bundles: compact the rendering (#3) and return `Err(InvalidInput)` when it still doesn't fit |
 | 7 | `render_evidence` takes any `DomainModel`, too broad for an evidence-only function | agent / prompting | Low | Phase 4: `EvidenceView` Protocol + shared citation check (ADR 0007 follow-up) |
+| 8 | Gemini cost reported as 0 (the response has no price) | agent / llm | Low | Price table in config if the bench needs Gemini cost |
+| 9 | `LlmGateway` has no retry with backoff + jitter for transient provider errors (HTTP 503 "high demand", short 429s); it goes straight to the next provider (CLAUDE.md §9, §15) | agent / llm | Medium | Add before the bench runs: retry transient errors only (503, 429 with retry-after), bounded by the call timeout |

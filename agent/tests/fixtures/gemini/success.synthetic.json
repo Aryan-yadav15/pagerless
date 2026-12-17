@@ -1,0 +1,23 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          {"text": "Checking the timing of the cache metrics first.", "thought": true},
+          {"text": "{\"status\": \"suspected\", \"suspected_cause\": \"Redis went down at 10:01.\", \"evidence\": [{\"evidence_id\": \"m_redis_up\", \"observation\": \"redis up drops from 1 to 0 at 10:01\"}], \"confidence\": 0.7}"}
+        ]
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 11520,
+    "candidatesTokenCount": 120,
+    "thoughtsTokenCount": 40,
+    "totalTokenCount": 11680
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "synthetic-1"
+}

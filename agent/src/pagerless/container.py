@@ -7,6 +7,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from pydantic import SecretStr
+
 from pagerless.application.agents.infra.agent import PROMPT_ID as INFRA_PROMPT_ID
 from pagerless.core.clock import Clock, SystemClock
 from pagerless.core.config import AgentSettings, LlmProviderName
@@ -17,6 +19,7 @@ from pagerless.integrations.llm.base import LlmProvider
 from pagerless.integrations.llm.gateway import LlmGateway
 from pagerless.integrations.llm.providers.claude_code import ClaudeCodeLlmProvider
 from pagerless.integrations.llm.providers.fake import FakeLlmProvider
+from pagerless.integrations.llm.providers.gemini import GeminiLlmProvider
 from pagerless.store.prompts import FilePromptRepository
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
@@ -52,7 +55,18 @@ def _load_prompts() -> dict[str, Prompt]:
 def _llm_providers(settings: AgentSettings, clock: Clock) -> list[LlmProvider]:
     factories: dict[LlmProviderName, Callable[[], LlmProvider]] = {
         LlmProviderName.CLAUDE_CODE: lambda: ClaudeCodeLlmProvider(settings.llm.claude_code),
+        LlmProviderName.GEMINI: lambda: GeminiLlmProvider(
+            settings.llm.gemini, _api_key(settings.llm.gemini.api_key, LlmProviderName.GEMINI)
+        ),
         # No recordings here: tests and offline runs build their own FakeLlmProvider.
         LlmProviderName.FAKE: lambda: FakeLlmProvider(responses={}, clock=clock),
     }
     return [factories[name]() for name in settings.llm.providers]
+
+
+def _api_key(key: SecretStr | None, provider: LlmProviderName) -> str:
+    """Fail at startup, naming the variable, when a selected provider has no key."""
+    if key is None or not key.get_secret_value():
+        variable = f"PAGERLESS_LLM__{provider.upper()}__API_KEY"
+        raise ConfigError(f"{variable} is required when providers include {provider}")
+    return key.get_secret_value()

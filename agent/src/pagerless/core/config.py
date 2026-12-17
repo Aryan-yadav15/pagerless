@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from pagerless.core.errors import ConfigError
@@ -14,6 +14,7 @@ type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 class LlmProviderName(StrEnum):
     CLAUDE_CODE = "claude_code"
+    GEMINI = "gemini"
     FAKE = "fake"
 
 
@@ -22,6 +23,17 @@ class ClaudeCodeSettings(BaseModel):
 
     binary: str = "claude"
     model: str | None = None  # None = the CLI's default model
+
+
+class GeminiSettings(BaseModel):
+    """`api_key` is optional here so other setups start without it; the container requires it
+    when `gemini` is in the provider list."""
+
+    model_config = ConfigDict(frozen=True)
+
+    api_key: SecretStr | None = None
+    model: str = "gemini-3.5-flash-lite"
+    base_url: str = "https://generativelanguage.googleapis.com/v1beta"
 
 
 class LlmSettings(BaseModel):
@@ -38,6 +50,7 @@ class LlmSettings(BaseModel):
     breaker_failures: int = Field(default=3, ge=1)
     breaker_reset_s: float = Field(default=60.0, gt=0)
     claude_code: ClaudeCodeSettings = ClaudeCodeSettings()
+    gemini: GeminiSettings = GeminiSettings()
 
 
 class AgentSettings(BaseSettings):
