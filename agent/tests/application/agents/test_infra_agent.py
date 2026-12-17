@@ -50,6 +50,16 @@ async def test_prompt_holds_only_the_infra_slice() -> None:
     assert "c_deploy_1a2b3c4" not in sent.prompt
 
 
+async def test_prompt_omits_other_evidence_kinds_instead_of_sending_them_empty() -> None:
+    llm, provider = _setup(ANSWER)
+
+    await infra_agent(BUNDLE, llm, PROMPT)
+
+    sent = provider.calls[0].prompt
+    for key in ("log_patterns", "stack_traces", "changes"):
+        assert f'"{key}"' not in sent
+
+
 async def test_citing_evidence_outside_the_view_is_rejected() -> None:
     answer = json.loads(ANSWER)
     answer["evidence"].append({"evidence_id": "l_redis_refused", "observation": "refused"})
