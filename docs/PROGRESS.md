@@ -40,7 +40,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 ### Agents
 | Agent | Status | Flag | Notes |
 |---|---|---|---|
-| `infra_agent` | ✅ spike | none yet (only `pagerless spike infra` runs it); flag lands with the graph | Metrics slice; prompt `infra_agent.v1`; golden test on `cache_down.json` |
+| `infra_agent` | ✅ spike | none yet (only `pagerless spike infra` runs it); flag lands with the graph | Sees `InfraEvidence` (metrics only, ADR 0007); prompt `infra_agent.v1`; golden test on `cache_down.json` |
 
 ### Chaos scenarios
 | Scenario | Status | Expected diagnosis in `bench/scenarios.yaml` |
@@ -73,6 +73,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2026-12-16 | Locked-down `claude -p` flags; spike results | No user hooks/MCP/CLAUDE.md/tools; ~4× faster | [0006](adr/0006-locked-down-claude-p-invocation.md) |
 | 2026-12-16 | Repo public on GitHub; no Claude co-author trailers | Owner's call | — |
 | 2026-12-16 | LLM settings from env for now, YAML later | Avoid adding pyyaml until `agents.yaml` (Phase 4) needs it | — |
+| 2026-12-17 | Per-agent evidence models; hidden kinds absent, not empty (owner's catch and decision) | `[]` reads as "none found" to a model; see and cite come from one object | [0007](adr/0007-per-agent-evidence-models.md) |
 
 ---
 
@@ -105,3 +106,4 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 3 | ~11.6k input tokens per specialist call (indented metric JSON) | agent / prompting | Low | Compact rendering if latency or limits get tight |
 | 4 | Logs print to stdout, mixed with CLI output | agent / core logging | Low | Route logs to stderr when the CLI grows |
 | 5 | Injected text can push `confidence` to 1.0 (passes the 0–1 schema) | agent / lead | Medium | Phase 4: code caps confidence (e.g. by number of agreeing independent sources) |
+| 6 | A large bundle can render past `LlmRequest.prompt`'s 400k-char limit; building the request then raises `ValidationError` instead of returning `Err` (CLAUDE.md §7) | agent / prompting | Medium | Phase 3, with real bundles: compact the rendering (#3) and return `Err(InvalidInput)` when it still doesn't fit |

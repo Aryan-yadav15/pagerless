@@ -11,6 +11,7 @@
 |---|---|---|
 | tests / subprocess | Never wait a fixed time for a child process to start; wait on a signal it writes (a file, a pipe), so `make check` load can't make it flaky | INC-0001 |
 | workflow | Gate commits on `make check`'s exit code (`make check && git commit`), never on a filtered or grepped copy of its output | INC-0001 |
+| agents / prompting | Hide evidence from an agent by leaving the field out of its input model, never by sending it empty: to a model, `[]` means "none found" | INC-0002 |
 
 ---
 
@@ -23,6 +24,23 @@ Severity: **S1** wrong critical output / security issue / agent changed a system
 ---
 
 ## Incident Log (newest first)
+
+### INC-0002 — Infra agent's prompt sent hidden evidence as empty lists
+- **Date / detected by:** 2026-12-17 · owner (Aryan Yadav), in design review of `infra_view`
+- **Severity:** S3
+- **Area:** agent / prompting · `agent/src/pagerless/application/agents/infra/agent.py`
+- **Symptom:** the infra agent's rendered prompt contained `"log_patterns": []`, `"stack_traces": []` and `"changes": []`, although the bundle had one item of each.
+- **Impact:** no wrong finding observed (spike 3/3 correct), and nothing was ever shipped to users. The risk: a model reads `[]` as "nothing found" and states facts it was never shown, e.g. "no errors in the logs", inside `suspected_cause`, where the citation check can't catch it.
+- **Root cause (5 whys):**
+  1. Why were the keys in the prompt? `infra_view` returned a full `EvidenceBundle` with three fields emptied.
+  2. Why emptied? `model_copy(update=...)` can only replace values. Pydantic models can't drop fields.
+  3. Why a full `EvidenceBundle`? Reusing one type made `render_evidence` and `evidence_ids` work with no new code, which was the cheapest path for a one-agent spike.
+  4. Why wasn't the cost seen? The design was checked as types (does it validate, does the citation check narrow), not as what the model reads.
+  5. Why did tests pass? They asserted that hidden *ids* were absent from the prompt, not hidden *keys*.
+- **Fix:** `InfraEvidence`, a per-agent input model with only the visible fields; `infra_view` builds it. Owner's decision, recorded in [ADR 0007](adr/0007-per-agent-evidence-models.md). Regression test `test_prompt_omits_other_evidence_kinds_instead_of_sending_them_empty`.
+- **Prevention:** Lessons row above; ADR 0007 applies to every future specialist.
+- **Status:** Resolved
+- **Time to resolve:** ~1 h, including discussing the options
 
 ### INC-0001 — Flaky process-kill test committed red
 - **Date / detected by:** 2026-12-16 · test (`make check` output)
