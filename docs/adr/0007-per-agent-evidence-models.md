@@ -29,7 +29,9 @@ The prompt (`render_evidence(view)`) and the citation check (`cited_ids - view.e
 ## Consequences
 - Good: the model never sees keys for evidence it isn't given. Adding a field to `EvidenceBundle` exposes it to no agent until that agent's model adds it (an allowlist by construction). Regression test: `test_prompt_omits_other_evidence_kinds_instead_of_sending_them_empty`.
 - Bad / trade-offs: the logs and change agents (Phase 4) each need their own model, with a similar `evidence_ids`.
-- Follow-ups: when the second agent's model exists, extract the shared `evidence_ids` logic (DRY on the second real duplication). Decide then whether each view should pass through all of `missing_sources` or only its own kinds (today the infra view passes all of them).
+- Follow-ups:
+  - **Phase 4, when `LogsEvidence` lands:** add an `EvidenceView` Protocol in `application/prompting.py` (`evidence_ids: frozenset[str]` + `model_dump_json`). Type `render_evidence` and one shared citation-check helper with it, and have every agent call that helper. Use a Protocol, not a base class: each view computes `evidence_ids` from different fields, so the views share a shape but not code. The shared module also never imports an agent. If the views do turn out to share code, decide again in a new ADR.
+  - Decide then whether each view should pass through all of `missing_sources` or only its own kinds (today the infra view passes all of them).
 
 ## Revisit when
 The number of specialists grows enough that one class each becomes a burden, or LangGraph state typing offers a cleaner per-node projection.

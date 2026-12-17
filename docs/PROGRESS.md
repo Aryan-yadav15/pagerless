@@ -107,3 +107,4 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 4 | Logs print to stdout, mixed with CLI output | agent / core logging | Low | Route logs to stderr when the CLI grows |
 | 5 | Injected text can push `confidence` to 1.0 (passes the 0–1 schema) | agent / lead | Medium | Phase 4: code caps confidence (e.g. by number of agreeing independent sources) |
 | 6 | A large bundle can render past `LlmRequest.prompt`'s 400k-char limit; building the request then raises `ValidationError` instead of returning `Err` (CLAUDE.md §7) | agent / prompting | Medium | Phase 3, with real bundles: compact the rendering (#3) and return `Err(InvalidInput)` when it still doesn't fit |
+| 7 | `render_evidence` takes any `DomainModel`, too broad for an evidence-only function | agent / prompting | Low | Phase 4: `EvidenceView` Protocol + shared citation check (ADR 0007 follow-up) |
