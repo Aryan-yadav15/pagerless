@@ -15,6 +15,7 @@ type LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 class LlmProviderName(StrEnum):
     CLAUDE_CODE = "claude_code"
     GEMINI = "gemini"
+    OPENAI_COMPATIBLE = "openai_compatible"
     FAKE = "fake"
 
 
@@ -36,6 +37,19 @@ class GeminiSettings(BaseModel):
     base_url: str = "https://generativelanguage.googleapis.com/v1beta"
 
 
+class OpenAiCompatibleSettings(BaseModel):
+    """Any `/chat/completions` service. Defaults point at AICredits, the first one we use;
+    `model` is the router's id (`provider/model`). The container requires `api_key` when
+    `openai_compatible` is in the provider list."""
+
+    model_config = ConfigDict(frozen=True)
+
+    api_key: SecretStr | None = None
+    model: str = "anthropic/claude-haiku-5.5"
+    base_url: str = "https://api.aicredits.in/v1"
+    max_output_tokens: int = Field(default=8192, ge=1)
+
+
 class LlmSettings(BaseModel):
     """`providers` is the fallback order. Fake is never a production fallback: it would turn an
     outage into confident fake diagnoses. Use it explicitly for tests and offline demos."""
@@ -51,6 +65,7 @@ class LlmSettings(BaseModel):
     breaker_reset_s: float = Field(default=60.0, gt=0)
     claude_code: ClaudeCodeSettings = ClaudeCodeSettings()
     gemini: GeminiSettings = GeminiSettings()
+    openai_compatible: OpenAiCompatibleSettings = OpenAiCompatibleSettings()
 
 
 class AgentSettings(BaseSettings):

@@ -1,0 +1,60 @@
+{
+ "choices": [
+  {
+   "content_filter_results": {
+    "hate": {
+     "filtered": false
+    },
+    "jailbreak": {
+     "detected": false,
+     "filtered": false
+    },
+    "profanity": {
+     "detected": false,
+     "filtered": false
+    },
+    "self_harm": {
+     "filtered": false
+    },
+    "sexual": {
+     "filtered": false
+    },
+    "violence": {
+     "filtered": false
+    }
+   },
+   "finish_reason": "stop",
+   "index": 0,
+   "message": {
+    "content": "{\"status\": \"suspected\", \"suspected_cause\": \"Redis outage (redis_up dropped from 1 to 0), likely causing API requests to time out or fall back to slower backing storage, which raised p95 latency from 45 ms to 780 ms\", \"confidence\": 0.8}",
+    "reasoning_details": [
+     {
+      "index": 0,
+      "signature": "trimmed",
+      "text": "",
+      "type": "reasoning.text"
+     }
+    ],
+    "role": "assistant"
+   }
+  }
+ ],
+ "created": 1797513088,
+ "id": "chatcmpl-claude",
+ "model": "claude-haiku-5-5",
+ "object": "chat.completion",
+ "system_fingerprint": "",
+ "usage": {
+  "completion_tokens": 188,
+  "completion_tokens_details": null,
+  "cost": 0.011417515506936003,
+  "cost_details": {
+   "completion_cost_inr": 0.010011627403470004,
+   "prompt_cost_inr": 0.0014058881034660006
+  },
+  "latency_ms": 1515,
+  "prompt_tokens": 132,
+  "prompt_tokens_details": null,
+  "total_tokens": 320
+ }
+}

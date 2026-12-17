@@ -1,4 +1,4 @@
-"""JSON over HTTP for the API-key providers (Gemini first).
+"""JSON over HTTP for the API-key providers (Gemini, OpenAI-compatible).
 
 Network failures come back as `ProviderError`, never raised. An HTTP error status is not a network
 failure: the response is returned so the provider's mapper can read its body.

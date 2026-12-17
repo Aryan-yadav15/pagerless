@@ -1,0 +1,13 @@
+{
+  "id": "chatcmpl-synthetic-2",
+  "object": "chat.completion",
+  "model": "deepseek/deepseek-v4.1-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {"role": "assistant", "content": "{\"status\": \"suspected\", \"suspected_cau"},
+      "finish_reason": "length"
+    }
+  ],
+  "usage": {"prompt_tokens": 11520, "completion_tokens": 8192, "total_tokens": 19712}
+}

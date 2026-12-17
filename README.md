@@ -50,6 +50,18 @@ PAGERLESS_LLM__GEMINI__MODEL=gemini-3.5-flash-lite
 - On Google's **unpaid tier, prompts and answers may be used to improve Google's products**. Only send lab data.
 - The response doesn't include a price, so the cost shows as 0. Token counts are reported.
 
+## Using other models through an OpenAI-compatible service
+pagerless can call any service that speaks OpenAI's `/chat/completions` format. The defaults point at [AICredits](https://aicredits.in), a prepaid router in front of Claude, GPT, Gemini, DeepSeek and others. Changing the model is a config change ([ADR 0008](docs/adr/0008-adapt-llm-providers-by-wire-format.md)):
+```bash
+PAGERLESS_LLM__PROVIDERS='["openai_compatible"]'
+PAGERLESS_LLM__OPENAI_COMPATIBLE__API_KEY=sk-live-...          # never commit this
+PAGERLESS_LLM__OPENAI_COMPATIBLE__MODEL=google/gemini-3.8-flash  # or openai/gpt-6-luna, deepseek/deepseek-v4.1-flash, ...
+```
+- AICredits keeps prompts and answers for 7 days and says it doesn't train on them. It is a third party between you and the model vendor and has no security certification. **Only send lab data.**
+- Set a budget limit on the key in the AICredits dashboard; an empty wallet shows up as `http 402`.
+- Cost shows as 0 for now (AICredits reports it in INR; pagerless doesn't store a currency yet). Token counts are reported.
+- AICredits repairs malformed JSON in JSON mode, so schema-retry counts through it can look better than the model's raw output.
+
 ## Repository
 | Folder | What |
 |---|---|

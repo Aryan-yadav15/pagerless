@@ -21,7 +21,7 @@ Evidence: every compiled dependency we need ships cp312–cp315 wheels (asyncpg 
 | pydantic-settings | 2.16.4 | both | |
 | structlog | 26.1.0 | both | |
 | typer | 0.29.3 | agent | |
-| httpx2 | 2.18.1 | agent (Gemini provider; later Prometheus/Loki/Tempo providers) + dev (FastAPI TestClient) | Starlette deprecated `httpx` for its test client in favour of `httpx2` |
+| httpx2 | 2.18.1 | agent (Gemini and OpenAI-compatible providers; later Prometheus/Loki/Tempo providers) + dev (FastAPI TestClient) | Starlette deprecated `httpx` for its test client in favour of `httpx2` |
 | ruff | 0.17.7 | dev | |
 | mypy | 2.4.1 | dev | with the pydantic plugin |
 | import-linter | 2.17 | dev | |

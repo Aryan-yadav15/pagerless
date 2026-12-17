@@ -172,6 +172,88 @@ class GeminiMapper:
         return Err(ProviderError(message=message, provider=self._provider))
 
 
+class OpenAiCompatibleMessageDto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    content: str | None = None
+
+
+class OpenAiCompatibleChoiceDto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    message: OpenAiCompatibleMessageDto = OpenAiCompatibleMessageDto()
+    finish_reason: str | None = None
+
+
+class OpenAiCompatibleUsageDto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+class OpenAiCompatibleErrorDto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    message: str = ""
+
+
+class OpenAiCompatibleResponseDto(BaseModel):
+    """The `/chat/completions` body. Extra fields ignored: routers add their own (AICredits adds
+    `usage.cost` in INR, which needs a currency on `LlmUsage` before we can use it)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    model: str | None = None
+    choices: list[OpenAiCompatibleChoiceDto] = Field(default_factory=list)
+    usage: OpenAiCompatibleUsageDto = OpenAiCompatibleUsageDto()
+    error: OpenAiCompatibleErrorDto | None = None
+
+
+class OpenAiCompatibleMapper:
+    """HTTP status + body → `LlmCompletion`. `completion_tokens` already includes reasoning
+    tokens. No standard price field, so cost is 0."""
+
+    def __init__(self, provider: str, model: str) -> None:
+        self._provider = provider
+        self._model = model
+
+    def to_completion(self, status: int, body: bytes) -> Result[LlmCompletion]:
+        dto = self._parse(status, body)
+        if isinstance(dto, Err):
+            return dto
+        text = self._text(dto)
+        if isinstance(text, Err):
+            return text
+        usage = LlmUsage(
+            input_tokens=dto.usage.prompt_tokens, output_tokens=dto.usage.completion_tokens
+        )
+        # The model the response names, not the one we asked for: a router may substitute.
+        return Ok(LlmCompletion(text=text, model=dto.model or self._model, usage=usage))
+
+    def _parse(self, status: int, body: bytes) -> OpenAiCompatibleResponseDto | Err:
+        if error := _http_error(self._provider, status, body):
+            return error
+        try:
+            return OpenAiCompatibleResponseDto.model_validate_json(body)
+        except ValidationError:
+            return self._error(f"unexpected output: {body[:MAX_DETAIL_CHARS]!r}")
+
+    def _text(self, dto: OpenAiCompatibleResponseDto) -> str | Err:
+        """The answer text; an error in a 200 body, a cut-off or an empty answer is an error."""
+        if dto.error:
+            return self._error(f"error in response: {dto.error.message[:MAX_DETAIL_CHARS]}")
+        if not dto.choices:
+            return self._error("no choices")
+        choice = dto.choices[0]
+        if choice.finish_reason != "stop":
+            return self._error(f"finish reason {choice.finish_reason}")
+        return choice.message.content or self._error("empty result")
+
+    def _error(self, message: str) -> Err:
+        return Err(ProviderError(message=message, provider=self._provider))
+
+
 def _http_error(provider: str, status: int, body: bytes) -> Err | None:
     """A non-200 status as a typed error, or None. The body excerpt names the limit or problem
     (error bodies carry no secrets); keep it for the operator."""

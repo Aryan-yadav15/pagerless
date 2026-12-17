@@ -20,6 +20,7 @@ from pagerless.integrations.llm.gateway import LlmGateway
 from pagerless.integrations.llm.providers.claude_code import ClaudeCodeLlmProvider
 from pagerless.integrations.llm.providers.fake import FakeLlmProvider
 from pagerless.integrations.llm.providers.gemini import GeminiLlmProvider
+from pagerless.integrations.llm.providers.openai_compatible import OpenAiCompatibleLlmProvider
 from pagerless.store.prompts import FilePromptRepository
 
 PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"
@@ -57,6 +58,10 @@ def _llm_providers(settings: AgentSettings, clock: Clock) -> list[LlmProvider]:
         LlmProviderName.CLAUDE_CODE: lambda: ClaudeCodeLlmProvider(settings.llm.claude_code),
         LlmProviderName.GEMINI: lambda: GeminiLlmProvider(
             settings.llm.gemini, _api_key(settings.llm.gemini.api_key, LlmProviderName.GEMINI)
+        ),
+        LlmProviderName.OPENAI_COMPATIBLE: lambda: OpenAiCompatibleLlmProvider(
+            settings.llm.openai_compatible,
+            _api_key(settings.llm.openai_compatible.api_key, LlmProviderName.OPENAI_COMPATIBLE),
         ),
         # No recordings here: tests and offline runs build their own FakeLlmProvider.
         LlmProviderName.FAKE: lambda: FakeLlmProvider(responses={}, clock=clock),

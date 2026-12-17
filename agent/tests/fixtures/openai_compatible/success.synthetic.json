@@ -1,0 +1,23 @@
+{
+  "id": "chatcmpl-synthetic-1",
+  "object": "chat.completion",
+  "created": 1781690400,
+  "model": "anthropic/claude-haiku-5.5",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"status\": \"suspected\", \"suspected_cause\": \"Redis went down at 10:01.\", \"evidence\": [{\"evidence_id\": \"m_redis_up\", \"observation\": \"redis up drops from 1 to 0 at 10:01\"}], \"confidence\": 0.7}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11520,
+    "completion_tokens": 160,
+    "total_tokens": 11680,
+    "completion_tokens_details": {"reasoning_tokens": 40},
+    "cost": 0.119332
+  }
+}

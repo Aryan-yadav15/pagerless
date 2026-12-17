@@ -9,12 +9,13 @@ import httpx2
 import pytest
 
 from pagerless.core.clock import ManualClock
-from pagerless.core.config import ClaudeCodeSettings, GeminiSettings
+from pagerless.core.config import ClaudeCodeSettings, GeminiSettings, OpenAiCompatibleSettings
 from pagerless.core.result import Ok
 from pagerless.integrations.llm.base import LlmCall, LlmProvider
 from pagerless.integrations.llm.providers.claude_code import ClaudeCodeLlmProvider
 from pagerless.integrations.llm.providers.fake import FakeLlmProvider
 from pagerless.integrations.llm.providers.gemini import GeminiLlmProvider
+from pagerless.integrations.llm.providers.openai_compatible import OpenAiCompatibleLlmProvider
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 CALL = LlmCall(
@@ -44,10 +45,17 @@ def _gemini(_: Path) -> LlmProvider:
     return GeminiLlmProvider(GeminiSettings(), "test-key", transport=transport)
 
 
+def _openai_compatible(_: Path) -> LlmProvider:
+    body = (FIXTURES / "openai_compatible" / "success.synthetic.json").read_bytes()
+    transport = httpx2.MockTransport(lambda _: httpx2.Response(200, content=body))
+    return OpenAiCompatibleLlmProvider(OpenAiCompatibleSettings(), "test-key", transport=transport)
+
+
 FACTORIES: dict[str, Callable[[Path], LlmProvider]] = {
     "fake": _fake,
     "claude_code": _claude_code,
     "gemini": _gemini,
+    "openai_compatible": _openai_compatible,
 }
 
 

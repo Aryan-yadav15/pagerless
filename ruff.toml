@@ -51,6 +51,7 @@ ban-relative-imports = "all"
 # Provider tests fake the network with httpx2.MockTransport; listed one by one so the other
 # banned APIs (sleep, subprocess) stay banned in tests.
 "**/tests/integrations/llm/test_gemini_provider.py" = ["TID251"]
+"**/tests/integrations/llm/test_openai_compatible_provider.py" = ["TID251"]
 "**/tests/integrations/llm/test_provider_contract.py" = ["TID251"]
 
 [format]
