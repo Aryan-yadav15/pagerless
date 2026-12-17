@@ -76,6 +76,7 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 | 2026-12-17 | Per-agent evidence models; hidden kinds absent, not empty (owner's catch and decision) | `[]` reads as "none found" to a model; see and cite come from one object | [0007](adr/0007-per-agent-evidence-models.md) |
 | 2026-12-17 | Gemini API provider (opt-in); JSON mode only, schema stays in the prompt | Owner wants to test whether a light model can do the job; native schema dialect not verified | — |
 | 2026-12-17 | LLM adapters per wire format; AICredits through `OpenAiCompatibleLlmProvider`, no `models` fallback list (owner's decision) | One adapter covers AICredits, OpenAI, Ollama; logs name the model that really answered | [0008](adr/0008-adapt-llm-providers-by-wire-format.md) |
+| 2026-12-17 | Phase 4 first update (~30 s) comes from plain code: the earliest metric to change, worded as a provisional symptom, never a cause; says so when there's no clear signal (owner's decision) | Works on unseen incidents (no closed list), free, instant, can't hallucinate; the brief gives the conclusion. A decision model (e.g. TypeSafe Jev) above a probability threshold is a later option if the benchmark shows it helps | — |
 
 ---
 
