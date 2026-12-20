@@ -7,10 +7,10 @@
 
 ## Current Snapshot
 - **Phase:** 1 — LLM spike ✅ done; next is Phase 2 — local lab + `cache-down`
-- **Current focus:** —
+- **Current focus:** — (LLM layer now has Claude Code, Gemini and OpenAI-compatible/AICredits providers)
 - **Next up:** Phase 2, task 1: plan the lab app (FastAPI + Redis + Postgres + worker) and its Compose stack
 - **Blocked on:** —
-- **Last updated:** 2026-12-16 by claude
+- **Last updated:** 2026-12-20 by claude
 
 ---
 
@@ -81,6 +81,15 @@ Status keys: ⬜ Not started · 🟦 In progress · 🟨 Blocked · ✅ Done
 ---
 
 ## Session Log (newest first)
+
+### 2026-12-17 → 2026-12-20 — Per-agent evidence, two API-key LLM providers, Phase 4 first-update design
+- **Goal:** fix how the infra agent's evidence is hidden; let the benchmark compare more models than `claude -p`; settle what the Phase 4 first update is.
+- **Done:** `InfraEvidence` per-agent input model (ADR 0007, INC-0002) and the `EvidenceView` plan for Phase 4; `GeminiLlmProvider` + `GeminiMapper` (opt-in, JSON mode); shared `JsonHttpClient` (`providers/http.py`) and `_http_error` mapping; `OpenAiCompatibleLlmProvider` + `OpenAiCompatibleMapper` (Bearer auth, `json_object`, `max_completion_tokens`, no `models` list), AICredits by default (ADR 0008); real AICredits fixture recorded from `anthropic/claude-haiku-5.5`; container fails fast without the provider's API key; `httpx2` banned outside providers (and three named provider tests); README section and `.env.example` vars; Phase 4 first-update decision in the Decisions Log.
+- **Model runs on `cache_down.json`:** Gemini 3.8 Flash 3/3 correct; Claude Sonnet 5.5 via AICredits 3/3 correct, 6.2–6.5 s, ≈₹2.95 per call (≈18× Haiku's price, which points to choosing a model per agent role for the bench).
+- **Changed files / modules:** `agent/src/pagerless/{application/agents/infra, core/config.py, container.py, integrations/llm/{mappers.py, providers/gemini.py, providers/http.py, providers/openai_compatible.py}}`, `agent/tests/{integrations/llm, fixtures/gemini, fixtures/openai_compatible, test_container.py}`, `ruff.toml`, `.env.example`, `README.md`, ADRs 0003, 0007, 0008, INCIDENTS.
+- **Tests:** 37 added (104 total), all passing; each of the three provider commits passes `make check` on its own. Not yet pushed (local `main` 3 ahead of `origin`), so CI hasn't run on them.
+- **Open issues / follow-ups:** known issues #8 (currency on `LlmUsage`) and #9 (per-mapper transient retry) before the bench; `ruff.toml` per-file ignore for `test_openai_compatible_provider.py` awaits the owner's OK.
+- **Next session should start with:** push `main` (owner's call), then Phase 2 planning (`/plan-feature` for the lab).
 
 ### 2026-12-16 — Phase 1: LLM spike
 - **Goal:** build the LLM provider layer and one agent; measure `claude -p` latency, validity and terms.
